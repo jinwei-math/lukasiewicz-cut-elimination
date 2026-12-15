@@ -1,0 +1,283 @@
+GL.decode_encode {q : Nat} {D : Type} (v : Values D q) : decode (encode v) = v
+'GL.decode_encode' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.correct {q : Nat} {D : Type} [Nonempty D] (f : Func D) (m : Marks D q) (ρ : Nat → D) (A : Form) (n : Nat) :
+  holds f m ρ (tr q n A) ↔ ↑(value f (decode m) ρ A) ≤ n
+'GL.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.monotone {q : Nat} {D : Type} [Nonempty D] (f : Func D) (m : Marks D q) (ρ : Nat → D) (A : Form) {i j : Nat}
+  (h : i ≤ j) : holds f m ρ (tr q i A) → holds f m ρ (tr q j A)
+'GL.monotone' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.threshold_correct {q : Nat} {D : Type} [Nonempty D] (f : Func D) (m : Marks D q) (ρ : Nat → D) (A : Form) (i : Int) :
+  holds f m ρ (threshold q i A) ↔ ↑↑(value f (decode m) ρ A) ≤ i
+'GL.threshold_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.tr_sub (q n : Nat) (σ : Nat → Term) (A : Form) : FO.sub σ (tr q n A) = tr q n (Form.sub σ A)
+'GL.tr_sub' depends on axioms: [propext, Quot.sound]
+GL.eval_sub {D : Type} (f : Func D) (ρ : Nat → D) (σ : Nat → Term) (t : Term) :
+  Term.eval f ρ (Term.sub σ t) = Term.eval f (fun i => Term.eval f ρ (σ i)) t
+'GL.eval_sub' depends on axioms: [propext, Quot.sound]
+GL.holds_sub {D : Type} {q : Nat} (f : Func D) (m : Marks D q) (ρ : Nat → D) (σ : Nat → Term) (A : FO q) :
+  holds f m ρ (FO.sub σ A) ↔ holds f m (fun i => Term.eval f ρ (σ i)) A
+'GL.holds_sub' depends on axioms: [propext, Quot.sound]
+GL.value_sub {D : Type} {q : Nat} [Nonempty D] (f : Func D) (v : Values D q) (ρ : Nat → D) (σ : Nat → Term) (A : Form) :
+  value f v ρ (Form.sub σ A) = value f v (fun i => Term.eval f ρ (σ i)) A
+'GL.value_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.exact_correct {D : Type} {q : Nat} [Nonempty D] (f : Func D) (m : Marks D q) (ρ : Nat → D) (A : Form) (j : Grid q) :
+  holds f m ρ (exactAt q A j) ↔ ↑(value f (decode m) ρ A) = ↑j
+'GL.exact_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.test_correct {D : Type} {q : Nat} [Nonempty D] (f : Func D) (m : Marks D q) (ρ : Nat → D) (xs : Row) (d : Int) :
+  holds f m ρ (test q xs d) ↔ d + total (weight f (decode m) ρ) xs ≤ 0
+'GL.test_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.cancel (v : Form → Int) (A : Form) (L R : List Form) : total v (row (A :: L) (A :: R)) = total v (row L R)
+'GL.cancel' depends on axioms: [propext, Quot.sound]
+GL.cancel_syntax (q : Nat) (basis L R : List Form) (A : Form) :
+  test q (collect basis (row (A :: L) (A :: R))) 0 = test q (collect basis (row L R)) 0
+'GL.cancel_syntax' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.basis_spec (xs : Row) : (basisOf xs).Nodup ∧ Covers (basisOf xs) xs
+'GL.basis_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.collect_correct (v : Form → Int) (bs : List Form) (xs : Row) (hn : bs.Nodup) (hc : Covers bs xs) :
+  total v (collect bs xs) = total v xs
+'GL.collect_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.canonical_correct {D : Type} [Nonempty D] {q : Nat} (f : Func D) (m : Marks D q) (ρ : Nat → D) (bs : List Form)
+  (xs : Row) (hn : bs.Nodup) (hc : Covers bs xs) :
+  holds f m ρ (test q (collect bs xs) 0) ↔ total (weight f (decode m) ρ) xs ≤ 0
+'GL.canonical_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.recollect_sub {D : Type} [Nonempty D] {q : Nat} (f : Func D) (m : Marks D q) (ρ : Nat → D) (σ : Nat → Term)
+  (xs : Row) (bs cs : List Form) (hb : bs.Nodup) (hc : cs.Nodup) (h : Covers bs xs) (k : Covers cs (substRow σ xs)) :
+  holds f m ρ (FO.sub σ (test q (collect bs xs) 0)) ↔ holds f m ρ (test q (collect cs (substRow σ xs)) 0)
+'GL.recollect_sub' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.apx_total {D : Type} {q : Nat} [Nonempty D] (f : Func D) (v : Values D q) (ρ : Nat → D) (n : Nat) (xs : Row) :
+  total (weight f v ρ) (apx n xs) = ↑n * total (weight f v ρ) xs - ↑q
+'GL.apx_total' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.selector (q : Nat) (d : Int) : (↑q + 1) * d - ↑q ≤ 0 ↔ d ≤ 0
+'GL.selector' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.hyper_correct {D : Type} {q : Nat} [Nonempty D] (f : Func D) (m : Marks D q) (ρ : Nat → D) (H : List Row) :
+  holds f m ρ (hyper q H) ↔ ∃ xs, xs ∈ H ∧ total (weight f (decode m) ρ) xs ≤ 0
+'GL.hyper_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.hyper_apx {D : Type} {q : Nat} [Nonempty D] (f : Func D) (m : Marks D q) (ρ : Nat → D) (H : List Row) :
+  holds f m ρ (hyper q (List.map (apx (q + 1)) H)) ↔ holds f m ρ (hyper q H)
+'GL.hyper_apx' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.min_spec {D : Type} [Nonempty D] {q : Nat} (f : Func D) (v : Values D q) (ρ : Nat → D) (A : Form) :
+  (∃ x, weight f v (push x ρ) A = weight f v ρ A.ex) ∧ ∀ (x : D), weight f v ρ A.ex ≤ weight f v (push x ρ) A
+'GL.min_spec' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.specialize {H : Hyper} (π : Proof H) (q : Nat) : FiniteProof q H
+'GL.specialize' does not depend on any axioms
+GL.finite_sound {D : Type} [Nonempty D] {q : Nat} {H : Hyper} (π : FiniteProof q H) (f : Func D) (v : Values D q)
+  (ρ : Nat → D) : wins (weight f v ρ) H
+'GL.finite_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.translated_sound {D : Type} [Nonempty D] {q : Nat} {H : Hyper} (π : Proof H) (f : Func D) (m : Marks D q)
+  (ρ : Nat → D) : holds f m ρ (hyper q H)
+'GL.translated_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.benchmark (n q : Nat) (hn : 0 < n) (p : Nat → Grid q) : ∃ i, i < n ∧ n * (↑(p (i + 1)) - ↑(p i)) ≤ q
+'GL.benchmark' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.reflect {q : Nat} (Γ : Ctx q) (A : FO q)
+  (h : ∀ (v : LK.Val q), (∀ (B : FO q), B ∈ Γ → LK.propEval v B) → LK.propEval v A) : LK Γ [A]
+'GL.LK.reflect' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.trMono (q : Nat) (A : Form) (i j : Nat) (h : i ≤ j) : Theorem ((tr q i A).imp (tr q j A))
+'GL.LK.trMono' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.recollect (q : Nat) (σ : Nat → Term) (xs : Row) (bs cs : List Form) (hb : bs.Nodup) (hc : cs.Nodup)
+  (h : Covers bs xs) (k : Covers cs (substRow σ xs)) :
+  have a := FO.sub σ (test q (collect bs xs) 0);
+  have b := test q (collect cs (substRow σ xs)) 0;
+  LK [a] [b] × LK [b] [a]
+'GL.LK.recollect' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.compile {H : Hyper} (π : Proof H) (q : Nat) : LK [] [hyper q H]
+'GL.LK.compile' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.sound {q : Nat} {D : Type} {Γ Δ : Ctx q} (d : LK Γ Δ) (f : Func D) (m : Marks D q) (ρ : Nat → D)
+  (l : ∀ (A : FO q), A ∈ Γ → holds f m ρ A) (r : ∀ (A : FO q), A ∈ Δ → ¬holds f m ρ A) : False
+'GL.LK.sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.compile_sound {q : Nat} {D : Type} {H : Hyper} (π : Proof H) (f : Func D) (m : Marks D q) (ρ : Nat → D) :
+  holds f m ρ (hyper q H)
+'GL.LK.compile_sound' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.sharedStep {F K : Frontier} {A : Form} (l : Level (some A) F K) (q : Nat) : Theorem ((conj q F).imp (conj q K).ex)
+'GL.LK.sharedStep' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.synchronize {n : Nat} {F K : Frontier} (r : Route F K n) (q : Nat) : Theorem ((conj q F).imp (close n (conj q K)))
+'GL.LK.synchronize' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.frontierProof {n : Nat} {K : Frontier} {H : Hyper} (π : Proof H) (r : Route [H] K n) (q : Nat) :
+  LK [] [close n (conj q K)]
+'GL.LK.frontierProof' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.matrix_qfree (q : Nat) (F : Frontier) (h : atomicFront F) : qfree (conj q F)
+'GL.matrix_qfree' depends on axioms: [propext, Quot.sound]
+GL.compileMatrix {H : Hyper} {F : Frontier} {n : Nat} (π : Proof H) (r : Route [H] F n) (h : atomicFront F) (q : Nat) :
+  MatrixProof q n F
+'GL.compileMatrix' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.cut_elimination {q : Nat} {Γ Δ : Ctx q} (d : LK Γ Δ) : ∃ p, p.cutFree
+'GL.LK.cut_elimination' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.normalize {q : Nat} {Γ Δ : Ctx q} (d : LK Γ Δ) : { p // p.cutFree }
+'GL.LK.normalize' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.tuple_length {n : Nat} {ts u : List Term} (h : u ∈ LK.tuples ts n) : u.length = n
+'GL.LK.tuple_length' depends on axioms: [propext, Quot.sound]
+GL.LK.instance_qfree {q n : Nat} {A : FO q} (h : qfree A) (u : List Term) (len : u.length = n) :
+  qfree (LK.openTerms u (close n A))
+'GL.LK.instance_qfree' depends on axioms: [propext, Quot.sound]
+GL.LK.covers {q n : Nat} {A : FO q} (d : LK [] [close n A]) (cf : d.cutFree) (h : qfree A) (v : LK.Val q) :
+  ∃ B, B ∈ LK.instances d.pool n A ∧ LK.propEval v B
+'GL.LK.covers' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.extract {q n : Nat} {A : FO q} (d : LK [] [close n A]) (cf : d.cutFree) (h : qfree A) :
+  LK [] (LK.instances d.pool n A)
+'GL.LK.extract' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.nonempty_tuples {q n : Nat} {A : FO q} (d : LK [] [close n A]) (cf : d.cutFree) (h : qfree A) :
+  LK.tuples d.pool n ≠ []
+'GL.LK.nonempty_tuples' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.witnesses {n : Nat} {H : Hyper} {F : Frontier} (π : Proof H) (r : Route [H] F n) (h : atomicFront F) (q : Nat) :
+  LK.Witnesses q n F
+'GL.LK.witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.LK.simultaneous {q n : Nat} {F : Frontier} (w : LK.Witnesses q n F) {D : Type} [Nonempty D] (f : Func D)
+  (v : Values D q) (ρ : Nat → D) :
+  ∃ u, u ∈ w.terms ∧ ∀ (G : Hyper), G ∈ F → ∃ x, x ∈ G ∧ total (weight f v ρ) (substRow (LK.assign u Term.var) x) ≤ 0
+'GL.LK.simultaneous' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.row_error {r : Nat} {D : Type} [Nonempty D] (f : Func D) (v : Values D r) (ρ : Nat → D) (hr : 0 < r) (x : Row)
+  (ha : atomicRow x) (q : Nat) :
+  ↑q * total (weight f v ρ) x - ↑r * total (weight f (roundGrid q v) ρ) x ≤ ↑(mass x) * ↑r
+'GL.row_error' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.transfer {q r n : Nat} {D : Type} [Nonempty D] (f : Func D) (v : Values D r) (ρ : Nat → D) (hr : 0 < r) (x : Row)
+  (ha : atomicRow x) (hq : 0 < q) (size : n * mass x ≤ q) (win : total (weight f (roundGrid q v) ρ) x ≤ 0) :
+  total (weight f v ρ) (apx n x) ≤ 0
+'GL.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.approximate_witnesses {k : Nat} {H : Hyper} {F : Frontier} (π : Proof H) (route : Route [H] F k) (h : atomicFront F)
+  (n : Nat) (_hn : 0 < n) :
+  ∃ us,
+    us ≠ [] ∧
+      (∀ (u : List Term), u ∈ us → u.length = k) ∧
+        ∀ (D : Type) [inst : Nonempty D] (r : Nat),
+          0 < r →
+            ∀ (f : Func D) (v : Values D r) (ρ : Nat → D),
+              ∃ u,
+                u ∈ us ∧
+                  ∀ (G : Hyper),
+                    G ∈ F → ∃ x, x ∈ G ∧ total (weight f v ρ) (apx n (substRow (LK.assign u Term.var) x)) ≤ 0
+'GL.approximate_witnesses' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Examples.branching (q : Nat) : MatrixProof q 1 Examples.leaves
+'GL.Examples.branching' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.ExtractionChecks.expanded : LK [] (LK.instances ExtractionChecks.two.pool 2 ExtractionChecks.matrix)
+'GL.ExtractionChecks.expanded' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Atomic.single (x : Row) (o : ordinary x) (h : Atomic.ValidRow x) : CF [x]
+'GL.Atomic.single' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Atomic.derive {H : Hyper} (o : ordinaryH H) (c : Atomic.Certificate H) : CF H
+'GL.Atomic.derive' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Atomic.interval {α : Type} (L : List α) (a c : α → Int) (r : Int) (hr : 0 < r)
+  (endpoints : ∀ (i : α), i ∈ L → 0 < a i + max (c i) 0 * r)
+  (pairs : ∀ (i : α), i ∈ L → ∀ (j : α), j ∈ L → 0 < c i → c j < 0 → 0 < -c j * a i + c i * a j) :
+  ∃ d t, 0 < d ∧ 0 ≤ t ∧ t ≤ d * r ∧ ∀ (i : α), i ∈ L → 0 < d * a i + c i * t
+'GL.Atomic.interval' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Atomic.project_valid {H : Hyper} (h : Atomic.Valid H) (A : Form) (ne : A ≠ Form.bot) :
+  Atomic.Valid (Atomic.project A H)
+'GL.Atomic.project_valid' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Atomic.certificate_exists (H : Hyper) (h : Atomic.Valid H) : Nonempty (Atomic.Certificate H)
+'GL.Atomic.certificate_exists' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Atomic.completeness {H : Hyper} (o : ordinaryH H) (h : Atomic.Valid H) : CF H
+'GL.Atomic.completeness' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Atomic.leaf_proofs {H : Hyper} {F : Frontier} {k : Nat} (π : Proof H) (o : ordinaryH H) (r : Route [H] F k)
+  (a : atomicFront F) (n : Nat) (hn : 0 < n) :
+  ∃ us, us ≠ [] ∧ (∀ (u : List Term), u ∈ us → u.length = k) ∧ ∀ (J : Hyper), Selection n F us J → CF J
+'GL.Atomic.leaf_proofs' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.CF.scaled_impL {n : Nat} {x : Row} {G : Hyper} (A B : Form)
+  (p : CF (apx n ((B, -1) :: (A, 1) :: x) :: apx n x :: G)) : CF (apx n ((A.imp B, -1) :: x) :: G)
+'GL.CF.scaled_impL' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.CF.scaled_impR {n : Nat} {x : Row} {G : Hyper} (A B : Form) (hn : 0 < n)
+  (p : CF (apx n ((A, -1) :: (B, 1) :: x) :: G)) (r : CF (apx n x :: G)) : CF (apx n ((A.imp B, 1) :: x) :: G)
+'GL.CF.scaled_impR' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.CF.scaled_exR {n : Nat} {x : Row} {G : Hyper} (A : Form) (t : Term) (p : CF (apx n ((inst A t, 1) :: x) :: G)) :
+  CF (apx n ((A.ex, 1) :: x) :: G)
+'GL.CF.scaled_exR' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.CF.scaled_exL {G : Hyper} {x : Row} {n : Nat} (A : Form)
+  (p : CF (apx n ((A, -1) :: substRow shift x) :: List.map (apx n) (up G))) :
+  CF (apx n ((A.ex, -1) :: x) :: List.map (apx n) G)
+'GL.CF.scaled_exL' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.CF.substitute {H : Hyper} (p : CF H) (σ : Subst) : CF (List.map (substRow σ) H)
+'GL.CF.substitute' depends on axioms: [propext, Quot.sound]
+GL.Search.plan (F : Frontier) (a : allowedF F) : Search.Plan F
+'GL.Search.plan' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.reconstruct {F : Frontier} {k : Nat} {H : Hyper} (π : Proof H) (o : ordinaryH H) (r : Route [H] F k)
+  (ok : simpleRoute r) (a : atomicFront F) (n : Nat) (hn : 0 < n) : CF (List.map (apx n) H)
+'GL.reconstruct' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.positive_elimination {H : Hyper} (π : Proof H) (h : allowed H) (n : Nat) (hn : 0 < n) : CF (List.map (apx n) H)
+'GL.positive_elimination' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.stratified_elimination {H : Hyper} (π : Proof H) (h : stratified H) (n : Nat) (hn : 0 < n) : CF (List.map (apx n) H)
+'GL.stratified_elimination' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Saturation.fresh (A : Form) (x : Row) (G : Hyper) :
+  ∃ t σ, Form.sub σ (inst A t) = A ∧ substRow σ x = substRow shift x ∧ List.map (substRow σ) G = up G
+'GL.Saturation.fresh' depends on axioms: [propext, Quot.sound]
+GL.Saturation.eventually (t : Term) : ∃ n, ∀ (k : Nat), k ≥ n → t ∈ Saturation.batch k
+'GL.Saturation.eventually' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Saturation.saturate {n : Nat} {H : Hyper} (hn : 0 < n) (bad : Saturation.Bad n H) : Saturation.Chain n H
+'GL.Saturation.saturate' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Saturation.diagonal {q : Nat} (good : Nat → Saturation.Assignment q → Prop)
+  (down : ∀ (i j : Nat), i ≤ j → ∀ (w : Saturation.Assignment q), good j w → good i w)
+  (possible : ∀ (i : Nat), ∃ w, good i w) (keys : Nat → List Form) (inc : ∀ (i j : Nat), i ≤ j → keys i ⊆ keys j)
+  (locality :
+    ∀ (i : Nat) (v w : Saturation.Assignment q), (∀ (A : Form), A ∈ keys i → v A = w A) → good i v → good i w) :
+  ∃ w, ∀ (i : Nat), good i w
+'GL.Saturation.diagonal' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Saturation.finite_model {q n M : Nat} {G : Hyper} (bad : Saturation.Bad n G) (hq : 0 < q) (size : n * M ≤ q) :
+  ∃ w, Saturation.Good M G w
+'GL.Saturation.finite_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Saturation.limit_model {q n M : Nat} {H : Hyper} (c : Saturation.Chain n H) (hq : 0 < q) (size : n * M ≤ q) :
+  ∃ w, ∀ (x : Row), Saturation.Seen c x → Saturation.bounded M x → 0 < total (Saturation.eval w) x
+'GL.Saturation.limit_model' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Saturation.refute {q n M : Nat} {H : Hyper} (c : Saturation.Chain n H) (w : Saturation.Assignment q)
+  (base : ∀ (x : Row), Saturation.Seen c x → Saturation.bounded M x → 0 < total (Saturation.eval w) x) (x : Row)
+  (m : Saturation.Seen c x) (o : ordinary x) (b : Saturation.budget x ≤ M) : 0 < total (Saturation.eval w) x
+'GL.Saturation.refute' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.Saturation.countermodel {q n : Nat} {H : Hyper} (o : ordinaryH H) (hn : 0 < n) (bad : Saturation.Bad n H)
+  (hq : 0 < q) (size : n * Saturation.limit H ≤ q) : ∃ v, ¬wins (weight Term.app v Term.var) H
+'GL.Saturation.countermodel' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.approximate_elimination {H : Hyper} (π : Proof H) (o : ordinaryH H) (n : Nat) (hn : 0 < n) : CF (List.map (apx n) H)
+'GL.approximate_elimination' depends on axioms: [propext, Quot.sound]
+GL.approximant {H : Hyper} (π : Proof H) (o : ordinaryH H) (n : Nat) (hn : 0 < n) : { p // finitary p }
+'GL.approximant' depends on axioms: [propext, Quot.sound]
+GL.normalize {H : Hyper} (π : Proof H) (o : ordinaryH H) :
+  { d // ∃ f, d = Derivation.approx f ∧ ∀ (i : Nat), finitary (f i) }
+'GL.normalize' depends on axioms: [propext, Quot.sound]
+GL.FinalChecks.outside_fragment : ¬stratified FinalChecks.target
+'GL.FinalChecks.outside_fragment' depends on axioms: [propext]
+GL.FinalChecks.benchmark_approximant (n : Nat) (hn : 0 < n) : CF (List.map (apx n) FinalChecks.target)
+'GL.FinalChecks.benchmark_approximant' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.FinalChecks.benchmark_output : { d // ∃ f, d = Derivation.approx f ∧ ∀ (i : Nat), finitary (f i) }
+'GL.FinalChecks.benchmark_output' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.FinalChecks.opposite_cf : CF FinalChecks.opposite
+'GL.FinalChecks.opposite_cf' depends on axioms: [propext, Classical.choice, Quot.sound]
+GL.signed_ordinary (S : List Sequent) : ordinaryH (signed S)
+'GL.signed_ordinary' depends on axioms: [propext, Quot.sound]
+GL.cut_elimination (S : List Sequent) (π : Proof (signed S)) (n : Nat) (hn : 0 < n) : ∃ d, finitary d
+'GL.cut_elimination' depends on axioms: [propext, Quot.sound]
+GL.eliminate (S : List Sequent) (π : Proof (signed S)) :
+  { d // ∃ f, d = Derivation.approx f ∧ ∀ (i : Nat), finitary (f i) }
+'GL.eliminate' depends on axioms: [propext, Quot.sound]
+GL.Direct.cover {n q : Nat} (A : Form) (w : Direct.World n q) : Direct.Cover A w
+'GL.Direct.cover' depends on axioms: [propext, Quot.sound]
+GL.Direct.descend {n q : Nat} (B : Form) (w : Direct.World n q)
+  (k : (u : Direct.World n q) → Direct.Ext w u → (i : Grid q) → Direct.At B.ex u i → Direct.Solve u) (t : Term)
+  (i : Grid q) (a : Direct.At (inst B t) w i) : Direct.Solve w
+'GL.Direct.descend' depends on axioms: [propext, Quot.sound]
+GL.Direct.simulate {q : Nat} {H : Hyper} (p : FiniteProof q H) (n : Nat) : Direct.Blocked n q H
+'GL.Direct.simulate' depends on axioms: [propext, Quot.sound]
+GL.Direct.expand {H : Hyper} (π : Proof H) (o : ordinaryH H) (n q : Nat) (size : n * Saturation.limit H ≤ q) :
+  Direct.Tree n q H
+'GL.Direct.expand' depends on axioms: [propext, Quot.sound]
+GL.Direct.interval {α : Type} (L : List α) (a c : α → Int) (r : Int) (hr : 0 < r)
+  (endpoints : ∀ (i : α), i ∈ L → 0 < a i + max (c i) 0 * r)
+  (pairs : ∀ (i : α), i ∈ L → ∀ (j : α), j ∈ L → 0 < c i → c j < 0 → 0 < -c j * a i + c i * a j) :
+  ∃ d t, 0 < d ∧ 0 ≤ t ∧ t ≤ d * r ∧ ∀ (i : α), i ∈ L → 0 < d * a i + c i * t
+'GL.Direct.interval' depends on axioms: [propext, Quot.sound]
+GL.Direct.project_valid {H : Hyper} (h : Atomic.Valid H) (A : Form) (ne : A ≠ Form.bot) :
+  Atomic.Valid (Direct.project A H)
+'GL.Direct.project_valid' depends on axioms: [propext, Quot.sound]
+GL.Direct.certificate (V : List Form) (H : Hyper) (s : Atomic.Supported V H) (h : Atomic.Valid H) : Atomic.Certificate H
+'GL.Direct.certificate' depends on axioms: [propext, Quot.sound]
+GL.Direct.derive {H : Hyper} (o : ordinaryH H) (c : Atomic.Certificate H) : Direct.Good H
+'GL.Direct.derive' depends on axioms: [propext, Quot.sound]
+GL.Direct.complete (H : Hyper) (o : ordinaryH H) (h : Atomic.Valid H) : Direct.Good H
+'GL.Direct.complete' depends on axioms: [propext, Quot.sound]
+GL.Direct.compile {q n : Nat} {G : Hyper} (hn : 0 < n) (hq : 0 < q) (t : Direct.Tree n q G) :
+  Direct.Good (List.map (apx n) G)
+'GL.Direct.compile' depends on axioms: [propext, Quot.sound]
+GL.Direct.approximant {H : Hyper} (π : Proof H) (o : ordinaryH H) (n : Nat) (hn : 0 < n) :
+  Direct.Good (List.map (apx n) H)
+'GL.Direct.approximant' depends on axioms: [propext, Quot.sound]
+GL.Direct.eliminate (S : List Sequent) (π : Proof (signed S)) :
+  { d // ∃ f, d = Derivation.approx f ∧ ∀ (i : Nat), finitary (f i) }
+'GL.Direct.eliminate' depends on axioms: [propext, Quot.sound]
+GL.Direct.cut_elimination (S : List Sequent) (π : Proof (signed S)) (n : Nat) (hn : 0 < n) : ∃ d, finitary d
+'GL.Direct.cut_elimination' depends on axioms: [propext, Quot.sound]
+GL.classical_approximate_elimination {H : Hyper} (π : Proof H) (o : ordinaryH H) (n : Nat) (hn : 0 < n) :
+  CF (List.map (apx n) H)
+'GL.classical_approximate_elimination' depends on axioms: [propext, Classical.choice, Quot.sound]

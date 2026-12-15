@@ -1,0 +1,4 @@
+name = "GLforall"
+defaultTargets = ["GLforall"]
+[[lean_lib]]
+name = "GLforall"
